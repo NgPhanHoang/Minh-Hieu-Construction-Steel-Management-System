@@ -17,6 +17,7 @@ namespace DACN.GUI
         {
             InitializeComponent();
         }
+        
         private bool backupDatabase(string backupPath)
         {
             return SaoLuuPhucHoiDAO.BackupDatabase(backupPath);
@@ -42,7 +43,6 @@ namespace DACN.GUI
                     {
                         MessageBox.Show("Sao Lưu thất bại");
                     }
-
                 }
             }
         }
@@ -53,10 +53,10 @@ namespace DACN.GUI
             {
                 ofd.Filter = "Backup Files|*.bak";
                 ofd.Title = "Chọn file sao lưu";
-                if(ofd.ShowDialog() == DialogResult.OK)
+                if (ofd.ShowDialog() == DialogResult.OK)
                 {
                     string backupPath = ofd.FileName;
-                    if(restoreDatabase(backupPath)== true)
+                    if (restoreDatabase(backupPath) == true)
                     {
                         MessageBox.Show("Phục hồi thành công!");
                     }
@@ -66,6 +66,11 @@ namespace DACN.GUI
                     }
                 }
             }
+        }
+
+        private void panel2_Paint(object sender, PaintEventArgs e)
+        {
+
         }
     }
 }

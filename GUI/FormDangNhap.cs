@@ -15,11 +15,27 @@ namespace DACN.GUI
 {
     public partial class FormDangNhap : Form
     {
-
+        public static string password;
+        public static string instance;
         public FormDangNhap()
         {
             InitializeComponent();
+            this.Width = 1050;
+            this.Height = 600;
+            Load();
         }
+        private void Load()
+        {
+            var loginInfo =LoginDAO.LoadFromRegistry();
+            if (loginInfo.rememberMe)
+            {
+                txt_instance.Text = loginInfo.instance;
+                txt_UserName.Text = loginInfo.username;
+                txt_PassWord.Text = loginInfo.password;
+                cb_Luutt.Checked = true;
+            }
+        }
+        public static string nhanvien;
         private bool Login(string username, string password)
         {
             return LoginDAO.Instance.Login(username, password);
@@ -30,42 +46,59 @@ namespace DACN.GUI
         }
         private void btn_Login_Click(object sender, EventArgs e)
         {
-            string userName = txt_UserName.Text;
-            string pass = NguoiDungDAO.Hash(txt_PassWord.Text);
-
-            if (Login(userName, pass))
+            if(txt_instance.Text=="" || txt_PassWord.Text == "" || txt_UserName.Text == "")
             {
-                this.Hide();
-                switch (getRole(userName, pass))
-                {
-                    case 0:
-                        FormTrangChuAdmin fTrangchuAdmin = new FormTrangChuAdmin();
-                        fTrangchuAdmin.Show();
-                        break;
-                    case 1:
-                        MessageBox.Show("Đang dăng nhập với quyền giám đốc");
-                        break;
-                    case 2:
-                        MessageBox.Show("Đăng nhập thành công với quyền kế toán");
-                        break;
-                    case 3:
-                        FormNhanVienBanHang fnvbh = new FormNhanVienBanHang();
-                        fnvbh.Show();
-                        break;
-                    case 4:
-                        MessageBox.Show("Đăng nhập thành công với quyền giao hàng");
-                        break;
-                    case 5:
-                        MessageBox.Show("Đăng nhập thành công với quyền kho");
-                        break;
-                }
+                MessageBox.Show("Vui lòng nhập đầy đủ thông tin");
             }
             else
             {
-                MessageBox.Show("Sai tên đăng nhập hoặc mật khẩu!");
-            }
-        }
+                nhanvien = txt_UserName.Text.Trim();
+                password = txt_PassWord.Text;
+                instance = txt_instance.Text;
+                if (DataProvider.Instance.SetConnectionString(instance, nhanvien, password) == false)
+                {
+                    MessageBox.Show("Sai tên đăng nhập hoặc mật khẩu");
+                    return;
+                }
+                string userName = txt_UserName.Text;
+                string pass = NguoiDungDAO.Hash(txt_PassWord.Text);
+                if (Login(userName, pass))
+                {
+                    LoginDAO.Instance.StatusDangNhap(userName);
+                    LoginDAO.SaveToRegistry(instance, nhanvien, password, cb_Luutt.Checked);
+                    this.Hide();
+                    switch (getRole(userName, pass))
+                    {
+                        case 0:
+                            FormTrangChuAdmin fTrangchuAdmin = new FormTrangChuAdmin();
+                            fTrangchuAdmin.Show();
+                            break;
+                        case 1:
+                            FormGiamDoc fGiamDoc = new FormGiamDoc();
+                            fGiamDoc.Show();
+                            break;
+                        case 2:
+                            FormKeToan fKeToan = new FormKeToan();
+                            fKeToan.Show();
+                            break;
+                        case 3:
+                            FormNhanVienBanHang fnvbh = new FormNhanVienBanHang();
+                            fnvbh.Show();
+                            break;
+                        case 4:
 
+                            FormNhanVienGiaoHang fnvgh = new FormNhanVienGiaoHang();
+                            fnvgh.Show();
+                            break;
+                        case 5:
+                            FormNhanVienKho fnvkho = new FormNhanVienKho();
+                            fnvkho.Show();
+                            break;
+                    }
+                }
+            }
+            
+        }
         private void FormDangNhap_FormClosing(object sender, FormClosingEventArgs e)
         {
             DialogResult r;
